@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <title>SALA - Painel Técnico</title>
+    <script src="../js/seguranca.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --sala-dark: #1a1d20;
+            --sala-yellow: #ffc107;
+            --sala-bg: #e9ecef;
+        }
+
+        body { background-color: var(--sala-bg); font-family: 'Segoe UI', sans-serif; }
+
+        .sidebar {
+            width: 260px; height: 100vh;
+            background: linear-gradient(180deg, var(--sala-dark) 0%, #343a40 100%);
+            color: white; position: fixed;
+        }
+
+        .sidebar .nav-link {
+            color: white; background: rgba(255, 255, 255, 0.05);
+            margin: 10px 15px; border-radius: 12px; padding: 12px 20px;
+            text-decoration: none; display: block; transition: 0.3s;
+        }
+
+        .sidebar .active { background: var(--sala-yellow) !important; color: var(--sala-dark) !important; font-weight: bold; }
+
+        .btn-voltar-admin {
+            color: var(--sala-yellow) !important;
+            border: 1px solid rgba(255, 193, 7, 0.3);
+            margin-bottom: 20px !important;
+        }
+
+        .main-content { margin-left: 260px; padding: 25px; }
+
+        .top-bar {
+            background: white; color: var(--sala-dark); padding: 15px 30px;
+            border-radius: 15px; display: flex; justify-content: space-between;
+            align-items: center; margin-bottom: 30px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        .sala-card {
+            background: white; border-radius: 20px; padding: 25px; border: none;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06); height: 100%; transition: 0.3s;
+        }
+
+        .alerta-gargalo:hover { transform: translateY(-5px); }
+        .table-danger-light { background-color: #fff5f5 !important; }
+        
+        .dot-online {
+            height: 10px; width: 10px; background-color: #ffc107;
+            border-radius: 50%; display: inline-block; margin-right: 8px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="sidebar d-flex flex-column py-4">
+        <div class="px-4 mb-4 text-center">
+            <h3 class="fw-bold text-warning"><i class="bi bi-tools"></i> SALA</h3>
+            <small class="opacity-75">Suporte Técnico</small>
+        </div>
+
+        <ul class="nav flex-column">
+            <li id="menuAdmin">
+                <a href="admin.html" class="nav-link btn-voltar-admin">
+                    <i class="bi bi-arrow-left-square me-2"></i> Painel Admin
+                </a>
+            </li>
+            <li><a href="#" class="nav-link active"><i class="bi bi-cpu me-2"></i> Dashboard</a></li>
+            <li>
+                <a href="#" class="nav-link bg-primary text-white" data-bs-toggle="modal" data-bs-target="#modalChamado">
+                    <i class="bi bi-plus-circle me-2"></i> Novo Chamado
+                </a>
+            </li>
+        </ul>
+
+        <div class="mt-auto p-3">
+            <a href="index.html" class="btn btn-outline-light w-100 rounded-pill fw-bold">Sair do Sistema</a>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="top-bar">
+            <span class="fw-bold text-uppercase"><i class="bi bi-activity me-2"></i> Gestão de Chamados Técnicos</span>
+            <div class="d-flex align-items-center gap-3">
+                <span class="small fw-bold"><span class="dot-online"></span>Operacional Ativo</span>
+                <i class="bi bi-person-circle fs-4"></i>
+            </div>
+        </div>
+
+        <div class="row g-4 mb-4">
+            <div class="col-md-4">
+                <div class="sala-card border-bottom border-danger border-5 alerta-gargalo">
+                    <small class="text-muted fw-bold text-uppercase">Críticos (Alta)</small>
+                    <h2 id="cont-alta" class="fw-bold text-danger mt-2">0</h2>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="sala-card border-bottom border-warning border-5 alerta-gargalo">
+                    <small class="text-muted fw-bold text-uppercase">Pendentes (Média)</small>
+                    <h2 id="cont-media" class="fw-bold text-warning mt-2">0</h2>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="sala-card border-bottom border-success border-5 alerta-gargalo">
+                    <small class="text-muted fw-bold text-uppercase">Dúvidas (Baixa)</small>
+                    <h2 id="cont-baixa" class="fw-bold text-success mt-2">0</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="sala-card">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h5 class="fw-bold m-0"><i class="bi bi-list-task me-2 text-warning"></i> Fila de Trabalho Inteligente</h5>
+                <div class="d-flex gap-2">
+                    <button class="btn btn-light border" onclick="renderizarChamados()"><i class="bi bi-arrow-clockwise"></i> Atualizar</button>
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>ID</th>
+                            <th>Cliente / Setor</th>
+                            <th>Impacto & Problema</th>
+                            <th>Status</th>
+                            <th>Ação</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabela-suporte"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="modalChamado" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content border-0 shadow" style="border-radius: 20px;">
+                <div class="modal-header bg-dark text-warning" style="border-radius: 20px 20px 0 0;">
+                    <h5 class="modal-title fw-bold"><i class="bi bi-headset me-2"></i> Novo Atendimento</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <form id="formTicket">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Nome do Solicitante</label>
+                            <input type="text" id="nome_cliente" class="form-control" placeholder="Quem está relatando o problema?" required>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-bold">Setor</label>
+                                <select id="setor" class="form-select">
+                                    <option value="Administrativo">Administrativo</option>
+                                    <option value="Financeiro">Financeiro</option>
+                                    <option value="RH">Recursos Humanos</option>
+                                    <option value="Diretoria">Diretoria</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-bold">Prioridade</label>
+                                <select id="prioridade" class="form-select">
+                                    <option value="Baixa">🟢 Baixa</option>
+                                    <option value="Média" selected>🟡 Média</option>
+                                    <option value="Alta">🔴 Alta</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Descrição da Ocorrência</label>
+                            <textarea id="descricao" class="form-control" rows="3" placeholder="Detalhes do erro ou pedido..." required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-warning w-100 fw-bold py-2">LANÇAR NA FILA</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../js/database.js"></script>
+    <script>
+        window.onload = function () {
+            renderizarChamados();
+            const cargo = localStorage.getItem('usuario_cargo') || localStorage.getItem('cargo');
+            if (cargo !== 'admin') document.getElementById('menuAdmin').style.display = 'none';
+        };
+
+        // Lógica de Envio de Chamado (Antigo Cliente.html agora aqui)
+        document.getElementById('formTicket').onsubmit = function (e) {
+            e.preventDefault();
+
+            const novoChamado = {
+                id: Math.floor(2000 + Math.random() * 8000),
+                cliente: document.getElementById('nome_cliente').value,
+                setor: document.getElementById('setor').value,
+                prioridade: document.getElementById('prioridade').value,
+                problema: document.getElementById('descricao').value,
+                status: "Aguardando",
+                dataAbertura: new Date().toLocaleString()
+            };
+
+            let fila = JSON.parse(localStorage.getItem('fila_chamados')) || [];
+            fila.push(novoChamado);
+            localStorage.setItem('fila_chamados', JSON.stringify(fila));
+
+            if (typeof registrarAcao === "function") {
+                registrarAcao("TÉCNICO", `Registrou chamado #${novoChamado.id} via telefone.`);
+            }
+
+            alert("Sucesso! Chamado #" + novoChamado.id + " adicionado à fila.");
+            
+            // Fecha o modal e limpa o form
+            bootstrap.Modal.getInstance(document.getElementById('modalChamado')).hide();
+            this.reset();
+            renderizarChamados();
+        };
+
+        function renderizarChamados() {
+            const corpoTabela = document.getElementById('tabela-suporte');
+            let fila = JSON.parse(localStorage.getItem('fila_chamados')) || [];
+
+            document.getElementById('cont-alta').innerText = fila.filter(c => c.prioridade === 'Alta').length;
+            document.getElementById('cont-media').innerText = fila.filter(c => c.prioridade === 'Média').length;
+            document.getElementById('cont-baixa').innerText = fila.filter(c => c.prioridade === 'Baixa').length;
+
+            if (fila.length === 0) {
+                corpoTabela.innerHTML = '<tr><td colspan="5" class="text-center text-muted py-5">🎉 Tudo limpo! Sem gargalos operacionais.</td></tr>';
+                return;
+            }
+
+            fila.sort((a, b) => {
+                const pesos = { "Alta": 1, "Média": 2, "Baixa": 3 };
+                return pesos[a.prioridade] - pesos[b.prioridade];
+            });
+
+            corpoTabela.innerHTML = fila.map(c => {
+                let corBadge = c.prioridade === "Alta" ? "bg-danger" : (c.prioridade === "Média" ? "bg-warning text-dark" : "bg-success");
+                let acaoBotao = c.status === "Em Atendimento" 
+                    ? `<button class="btn btn-sm btn-success rounded-pill px-3" onclick="concluirTarefa('${c.id}')"><i class="bi bi-check2-circle"></i> Finalizar</button>` 
+                    : `<button class="btn btn-sm btn-dark rounded-pill px-3" onclick="iniciarAtendimento('${c.id}')">Atender Agora</button>`;
+
+                return `
+                    <tr class="${c.prioridade === "Alta" ? "table-danger-light" : ""}">
+                        <td><span class="text-muted fw-bold">#${c.id}</span></td>
+                        <td><strong>${c.cliente}</strong><br><small class="text-muted">${c.setor}</small></td>
+                        <td>
+                            <span class="badge ${corBadge}">${c.prioridade}</span>
+                            <div class="mt-1 small text-muted">${c.problema}</div>
+                        </td>
+                        <td><span class="badge ${c.status === 'Em Atendimento' ? 'bg-primary' : 'bg-secondary'} px-3">${c.status || 'Aguardando'}</span></td>
+                        <td>${acaoBotao}</td>
+                    </tr>`;
+            }).join('');
+        }
+
+        function iniciarAtendimento(id) {
+            let fila = JSON.parse(localStorage.getItem('fila_chamados')) || [];
+            let chamado = fila.find(c => c.id == id);
+            if (chamado) {
+                chamado.status = "Em Atendimento";
+                localStorage.setItem('fila_chamados', JSON.stringify(fila));
+                if (typeof registrarAcao === "function") registrarAcao("TÉCNICO", `Iniciou atendimento do chamado #${id}`);
+                renderizarChamados();
+            }
+        }
+
+        function concluirTarefa(id) {
+            let fila = JSON.parse(localStorage.getItem('fila_chamados')) || [];
+            let chamado = fila.find(c => c.id == id);
+            if (chamado) {
+                if (typeof finalizarServico === "function") {
+                    finalizarServico(`Chamado #${id} - ${chamado.cliente}`, `Serviço concluído: ${chamado.problema}`);
+                }
+                fila = fila.filter(item => item.id != id);
+                localStorage.setItem('fila_chamados', JSON.stringify(fila));
+                registrarAcao("TÉCNICO", `Finalizou chamado #${id} e enviou ao Financeiro.`);
+                alert("Sucesso! O Financeiro já recebeu a fatura automaticamente.");
+                renderizarChamados();
+            }
+        }
+    </script>
+</body>
+</html>
